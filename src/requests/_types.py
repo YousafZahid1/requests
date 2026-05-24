@@ -137,14 +137,16 @@ if TYPE_CHECKING:
     HooksType: TypeAlias = dict[str, list[HookType]] | None
     VerifyType: TypeAlias = bool | str
     CertType: TypeAlias = str | tuple[str, str] | None
+
+    _JsonTypeT = TypeVar("_JsonTypeT", bound=object, default=Any)
     JsonType: TypeAlias = (
         None
         | bool
         | int
         | float
         | str
-        | Sequence["JsonType"]
-        | Mapping[str, "JsonType"]
+        | Sequence[_JsonTypeT]
+        | Mapping[str, _JsonTypeT]
     )
 
     # TypedDicts for Unpack kwargs (PEP 692)
