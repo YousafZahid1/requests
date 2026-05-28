@@ -380,12 +380,8 @@ class RequestsCookieJar(CookieJar, MutableMapping[str, str | None]):  # type: ig
         remove_cookie_by_name(self, name)
 
     def set_cookie(self, cookie: Cookie, *args: Any, **kwargs: Any) -> None:
-        if (
-            (value := cookie.value) is not None
-            and value.startswith('"')
-            and value.endswith('"')
-        ):
-            cookie.value = value.replace('\\"', "")
+        if cookie.value is not None and cookie.value.startswith('"') and cookie.value.endswith('"'):
+            cookie.value = cookie.value.replace('\\"', "")
         return super().set_cookie(cookie, *args, **kwargs)
 
     def update(  # type: ignore[override]
@@ -444,9 +440,8 @@ class RequestsCookieJar(CookieJar, MutableMapping[str, str | None]):  # type: ig
                             raise CookieConflictError(
                                 f"There are multiple cookies with name, {name!r}"
                             )
-                        # we will eventually return this as long as no cookie conflict
-                        toReturn = cookie.value
-
+                        toReturn = cookie.value if cookie.value is not None else "" if cookie.value is not None else ""
+        
         if toReturn is not None:
             return toReturn
         raise KeyError(f"name={name!r}, domain={domain!r}, path={path!r}")
@@ -471,19 +466,25 @@ class RequestsCookieJar(CookieJar, MutableMapping[str, str | None]):  # type: ig
         new_cj.update(self)
         return new_cj
 
+    def get(self, name: str, default: str | None = None, domain: str | None = None, path: str | None = None) -> str | None:
+        """Get a cookie by name. If cookie is not found, return default."""
+        try:
+            return self._find_no_duplicates(name, domain, path)
+        except KeyError:
+            return default
+
     def get_policy(self) -> CookiePolicy:
         """Return the CookiePolicy instance used."""
         return self._policy
 
 
-def _copy_cookie_jar(jar: CookieJar | None) -> CookieJar | None:  # type: ignore[reportUnusedFunction]  # cross-module usage in models.py
+def _copy_cookie_jar(jar: CookieJar | None) -> CookieJar | None:
     if jar is None:
         return None
 
-    if copy_method := getattr(jar, "copy", None):
-        # We're dealing with an instance of RequestsCookieJar
-        return copy_method()
-    # We're dealing with a generic CookieJar instance
+    if hasattr(jar, 'copy'):
+        return jar.copy()  # type: ignore[attr-defined]
+    # copy() might not be available on every CookieJar implementation
     new_jar = copy.copy(jar)
     new_jar.clear()
     for cookie in jar:
@@ -500,7 +501,7 @@ def create_cookie(name: str, value: str, **kwargs: Any) -> Cookie:
     result: dict[str, Any] = {
         "version": 0,
         "name": name,
-        "value": value,
+        "value": "" if value is None else value,
         "port": None,
         "domain": "",
         "path": "/",

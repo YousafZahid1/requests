@@ -929,6 +929,18 @@ class TestRequests:
 
     def test_request_ok_set(self, httpbin):
         r = requests.get(httpbin("status", "404"))
+
+    def test_get_cookie_with_empty_value(self):
+        jar = RequestsCookieJar()
+        cookie = create_cookie('test_cookie', '')
+        jar.set_cookie(cookie)
+        assert jar.get('test_cookie') == ''
+
+    def test_find_no_duplicates_empty_value(self):
+        jar = RequestsCookieJar()
+        cookie = create_cookie('test_cookie', '')
+        jar.set_cookie(cookie)
+        assert jar._find_no_duplicates('test_cookie') == ''
         assert not r.ok
 
     def test_status_raising(self, httpbin):
