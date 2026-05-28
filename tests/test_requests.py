@@ -82,6 +82,10 @@ except AttributeError:
 
 
 class TestRequests:
+    def test_cookie_with_empty_value(self):
+        jar = requests.cookies.RequestsCookieJar()
+        jar.set('foo', '')
+        assert jar.get('foo') == ''
     digest_auth_algo = ("MD5", "SHA-256", "SHA-512")
 
     def test_entry_points(self):
