@@ -322,7 +322,9 @@ class HTTPAdapter(BaseAdapter):
             cert_loc = None
 
             # Allow self-specified cert location.
-            if verify is not True:
+            if verify is True:
+                cert_loc = DEFAULT_CA_BUNDLE_PATH
+            else:
                 cert_loc = verify
 
             if not cert_loc:
@@ -352,6 +354,7 @@ class HTTPAdapter(BaseAdapter):
             else:
                 conn.cert_file = cert
                 conn.key_file = None
+
             if conn.cert_file and not os.path.exists(conn.cert_file):
                 raise OSError(
                     f"Could not find the TLS certificate file, "
